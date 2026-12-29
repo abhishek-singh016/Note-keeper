@@ -1,65 +1,53 @@
 import React, { useState } from "react";
 import AddIcon from "@mui/icons-material/Add";
-import { Fab } from "@mui/material";
-import { Zoom } from "@mui/material";
+import { Fab, Zoom } from "@mui/material";
 
-function CreateArea(props) {
+const EMPTY = { title: "", content: "" };
+
+function CreateArea({ onAdd }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const [note, setNote] = useState({
-    title: "",
-    content: "",
-  });
+  const [note, setNote] = useState(EMPTY);
+  const isBlank = !note.title.trim() && !note.content.trim();
 
   function handleChange(event) {
     const { name, value } = event.target;
-
-    setNote((prevNote) => {
-      return {
-        ...prevNote,
-        [name]: value,
-      };
-    });
+    setNote((prev) => ({ ...prev, [name]: value }));
   }
 
-  function submitNote(event) {
-    props.onAdd(note);
-    setNote({
-      title: "",
-      content: "",
-    });
+  function handleSubmit(event) {
     event.preventDefault();
-  }
-
-  function expand() {
-    setIsExpanded(true);
+    if (isBlank) return;
+    onAdd(note);
+    setNote(EMPTY);
+    setIsExpanded(false);
   }
 
   return (
-    <div>
-      <form className="create-note">
-        {isExpanded ? (
-          <input
-            name="title"
-            onChange={handleChange}
-            value={note.title}
-            placeholder="Title"
-          />
-        ) : null}
-        <textarea
-          name="content"
-          onClick={expand}
+    <form className="create-note" onSubmit={handleSubmit}>
+      {isExpanded && (
+        <input
+          name="title"
+          aria-label="Title"
+          placeholder="Title"
+          value={note.title}
           onChange={handleChange}
-          value={note.content}
-          placeholder="Take a note..."
-          rows={isExpanded ? 3 : 1}
         />
-        <Zoom in={isExpanded}>
-          <Fab onClick={submitNote}>
-            <AddIcon />
-          </Fab>
-        </Zoom>
-      </form>
-    </div>
+      )}
+      <textarea
+        name="content"
+        aria-label="Note"
+        placeholder="Take a note..."
+        rows={isExpanded ? 3 : 1}
+        value={note.content}
+        onFocus={() => setIsExpanded(true)}
+        onChange={handleChange}
+      />
+      <Zoom in={isExpanded}>
+        <Fab type="submit" aria-label="Add note" disabled={isBlank}>
+          <AddIcon />
+        </Fab>
+      </Zoom>
+    </form>
   );
 }
 
